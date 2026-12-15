@@ -1729,6 +1729,8 @@ async function check(
     : null;
   const providerRules =
     provider === null ? null : await import("./provider-value-rules.mjs");
+  const tlsCaRules =
+    stage === "complete" ? await import("./tls-ca-rules.mjs") : null;
   try {
     await prepareGhcrBicep(app);
   } catch (error) {
@@ -1868,6 +1870,11 @@ async function check(
       app,
       provider
     );
+  const tlsCaProblems =
+    tlsCaRules === null ? [] : tlsCaRules.tlsCaProblems(template, provider);
+  for (const problem of tlsCaProblems) {
+    report(`${app}: error ${problem}`);
+  }
   let awsIamConnection = false;
   if (awsIamRules !== null) {
     awsIamConnection = checkAwsIamConnections(
@@ -1891,7 +1898,8 @@ async function check(
         misplacedSecureParameter ||
         missingMongoCredentials ||
         providerValue ||
-        awsIamConnection
+        awsIamConnection ||
+        tlsCaProblems.length > 0
     ) ?
       EXIT_MODEL_INVALID
     : EXIT_SUCCESS;
