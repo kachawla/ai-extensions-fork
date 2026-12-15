@@ -431,6 +431,11 @@ jobs:
             exit 1
           fi
 
+          # TEMPORARY live test of radius-project/resource-types-contrib#588
+          # (1d386fd). Not for merge.
+          for n in mysqldatabases postgresqldatabases sqlserverdatabases mongodatabases; do
+            sed -i -E "s|ghcr\.io/radius-project/aws-eks-recipes/${n}:${RECIPE_PACK_REF}'|ghcr.io/kachawla/rdsca-recipes-tmp/${n}:1d386fd'|" "$RECIPE_PACK_BICEP"
+          done
           echo "Recipe pack file:"
           cat "$RECIPE_PACK_BICEP"
           echo ""
